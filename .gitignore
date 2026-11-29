@@ -1,5 +1,6 @@
 /dist/
 node_modules
+*.local
 
 # Reportes de pruebas
 coverage/

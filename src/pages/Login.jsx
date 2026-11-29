@@ -1,47 +1,42 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { loginDestination, useAuth } from '../auth/useAuth.js';
 import FormField from '../components/FormField.jsx';
 import useForm from '../hooks/useForm.js';
-import { validateEmail, validatePassword } from '../utils/validators.js';
 
 const validate = (v) => {
   const errors = {};
-  const email = validateEmail(v.email);
-  const password = validatePassword(v.password);
-  if (email) errors.email = email;
-  if (password) errors.password = password;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) errors.email = 'Ingresa un correo válido.';
+  if (!v.password) errors.password = 'Ingresa tu contraseña.';
   return errors;
 };
 
 export default function Login() {
-  const [mensaje, setMensaje] = useState(null);
+  const { signedIn, login } = useAuth();
+  const destination = loginDestination(useLocation().state?.from);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const { field, handleSubmit } = useForm({ email: '', password: '' }, validate);
 
-  const savedValues = JSON.parse(localStorage.getItem('login_data')) || {
-    email: '',
-    password: '',
-    recordarme: false,
-  };
-
-  const { values, field, handleSubmit, handleCheckboxChange } = useForm(
-    savedValues,
-    validate
-  );
-
-  useEffect(() => {
-    localStorage.setItem('login_data', JSON.stringify(values));
-  }, [values]);
+  if (signedIn) return <Navigate to={destination} replace />;
 
   const onSubmit = handleSubmit(
-    () => {
-      setMensaje({ tipo: 'success', texto: 'Inicio de sesión exitoso.' });
-      localStorage.removeItem('login_data');
+    async ({ email, password }) => {
+      if (pending.current) return;
+      pending.current = true;
+      setBusy(true);
+      setError('');
+      try {
+        await login({ email: email.trim(), password });
+      } catch (problem) {
+        setError(problem.status === 401 ? 'El correo o la contraseña son incorrectos.' : problem.message);
+      } finally {
+        pending.current = false;
+        setBusy(false);
+      }
     },
-    () => {
-      setMensaje({
-        tipo: 'danger',
-        texto: 'Por favor completa correctamente todos los campos obligatorios.',
-      });
-    }
+    () => setError('Completa los campos obligatorios.'),
   );
 
   return (
@@ -56,37 +51,26 @@ export default function Login() {
                 {...field('email')}
                 label="Correo electrónico"
                 type="email"
-                placeholder="usuario@duoc.cl / @gmail.com"
-                maxLength={100}
+                placeholder="usuario@correo.cl"
+                maxLength={200}
               />
               <FormField
                 {...field('password')}
                 label="Contraseña"
                 type="password"
-                placeholder="4 a 10 caracteres"
-                maxLength={10}
+                placeholder="Ingresa tu contraseña"
+                maxLength={72}
               />
-              <FormField
-                {...field('recordarme')}
-                id="recordarme"
-                label="Recordarme"
-                type="checkbox"
-                error=""
-                onChange={handleCheckboxChange}
-              />
-
-              <div className="mb-3">
-                {mensaje && <span className={`text-${mensaje.tipo}`}>{mensaje.texto}</span>}
-              </div>
+              {error && <p role="alert" className="text-danger">{error}</p>}
 
               <div className="d-grid">
-                <button type="submit" className="btn btn-dark">
-                  Ingresar
+                <button type="submit" className="btn btn-dark" disabled={busy}>
+                  {busy ? 'Ingresando…' : 'Ingresar'}
                 </button>
               </div>
 
               <p className="text-center mt-3">
-                ¿No tienes cuenta? <Link to="/register">Regístrate aquí</Link>
+                ¿No tienes cuenta? <Link to="/register" state={{ from: destination }}>Regístrate aquí</Link>
               </p>
             </form>
           </div>

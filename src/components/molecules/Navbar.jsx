@@ -1,11 +1,30 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../auth/useAuth.js';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
+  const { signedIn, user, logout } = useAuth();
+  const navigate = useNavigate();
   const close = () => setOpen(false);
 
   const linkClass = ({ isActive }) => `nav-link${isActive ? ' active' : ''}`;
+
+  async function handleLogout() {
+    setSigningOut(true);
+    setSignOutError('');
+    try {
+      await logout();
+    } catch {
+      setSignOutError('Sesión cerrada en el navegador. El gateway no confirmó el cierre.');
+    } finally {
+      setSigningOut(false);
+      close();
+      navigate('/', { replace: true });
+    }
+  }
 
   return (
     <header>
@@ -48,20 +67,44 @@ export default function Navbar() {
                   Carrito
                 </Link>
               </li>
-              <li className="nav-item">
-                <NavLink className={linkClass} to="/register" onClick={close}>
-                  Registrarse
-                </NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink className={linkClass} to="/login" onClick={close}>
-                  Iniciar Sesión
-                </NavLink>
-              </li>
+              {signedIn ? (
+                <>
+                  {user?.role === 'ADMIN' && (
+                    <>
+                      <li className="nav-item">
+                        <NavLink className={linkClass} to="/admin/productos" onClick={close}>Administrar productos</NavLink>
+                      </li>
+                      <li className="nav-item">
+                        <NavLink className={linkClass} to="/admin/usuarios" onClick={close}>Administrar usuarios</NavLink>
+                      </li>
+                    </>
+                  )}
+                  {['ADMIN', 'SHIPPER'].includes(user?.role) && (
+                    <li className="nav-item">
+                      <NavLink className={linkClass} to="/shipping" onClick={close}>Shipping</NavLink>
+                    </li>
+                  )}
+                  <li className="nav-item">
+                    <button type="button" className="nav-link" disabled={signingOut} onClick={handleLogout}>
+                      {signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="nav-item">
+                    <NavLink className={linkClass} to="/register" onClick={close}>Registrarse</NavLink>
+                  </li>
+                  <li className="nav-item">
+                    <NavLink className={linkClass} to="/login" onClick={close}>Iniciar sesión</NavLink>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>
       </nav>
+      {signOutError && <p role="alert" className="alert alert-warning mb-0">{signOutError}</p>}
     </header>
   );
 }
