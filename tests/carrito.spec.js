@@ -1,4 +1,9 @@
-import { products } from "../src/data/products.js";
+// Datos de prueba propios (las figuras reales ahora están en la base de datos)
+const products = [
+  { id: 1, name: "Hatsune Miku", category: "POP UP PARADE", price: 56990 },
+  { id: 2, name: "Frieren", category: "POP UP PARADE", price: 30990 },
+  { id: 4, name: "Marin Kitagawa Nendoroid", category: "Nendoroid", price: 43990 },
+];
 import {
   calcularSubtotal,
   calcularTotalCarrito,
