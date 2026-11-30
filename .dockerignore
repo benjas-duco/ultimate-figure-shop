@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.karma-results
+.git
+.env
+.env.*
+*.log
+Dockerfile
+.dockerignore

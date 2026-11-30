@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ProductCard from '../components/organism/ProductCard.jsx';
-import { products } from '../data/products.js';
+import EstadoCarga from '../components/EstadoCarga.jsx';
+import { useFiguras } from '../hooks/useFiguras.js';
 import { obtenerCategorias, filtrarProductos } from '../utils/catalogoUtils.js';
 
 export default function Categorias() {
   const { categoria } = useParams();
   const categoriaActual = categoria ? decodeURIComponent(categoria) : null;
+  const { productos: products, cargando, error } = useFiguras();
 
-  const categorias = useMemo(() => obtenerCategorias(products), []);
+  const categorias = useMemo(() => obtenerCategorias(products), [products]);
   const primeraCategoria = categorias[0] || 'Nendoroid';
 
   return (
@@ -42,7 +44,9 @@ export default function Categorias() {
         )}
       </div>
 
-      {categoriaActual ? (
+      <EstadoCarga cargando={cargando} error={error} />
+
+      {cargando || error ? null : categoriaActual ? (
         <section className="home_productos">
           {filtrarProductos(products, categoriaActual).map((product) => (
             <ProductCard key={product.id} product={product} />

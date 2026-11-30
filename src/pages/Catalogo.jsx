@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/organism/ProductCard.jsx';
-import { products } from '../data/products.js';
+import EstadoCarga from '../components/EstadoCarga.jsx';
+import { useFiguras } from '../hooks/useFiguras.js';
 
 export default function Catalogo() {
   const [busqueda, setBusqueda] = useState('');
+  const { productos: products, cargando, error } = useFiguras();
 
   const productosFiltrados = products.filter((product) =>
     product.name.toLowerCase().includes(busqueda.trim().toLowerCase())
@@ -34,7 +36,9 @@ export default function Catalogo() {
         />
       </div>
 
-      {productosFiltrados.length === 0 ? (
+      <EstadoCarga cargando={cargando} error={error} />
+
+      {cargando || error ? null : productosFiltrados.length === 0 ? (
         <p className="center text-muted my-4">
           No se encontraron figuras que coincidan con "{busqueda}".
         </p>

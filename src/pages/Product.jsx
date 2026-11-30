@@ -1,59 +1,54 @@
-import { useParams, Link } from 'react-router-dom';
-import { getProductById, formatPrice } from '../data/products.js';
+import { useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { formatPrice } from '../data/products.js';
+import { useFigura } from '../hooks/useFiguras.js';
+import { useAuth } from '../auth/useAuth.js';
+import { useCart } from '../cart/useCart.js';
+import EstadoCarga from '../components/EstadoCarga.jsx';
 import NotFound from './NotFound.jsx';
-import { useState, useEffect   } from 'react';
 import BotonAgregar from '../components/atoms/BotonAgregar.jsx';
 import BotonQuitar from '../components/atoms/BotonQuitar.jsx';
 import BotonAgregarCarrito from '../components/atoms/BotonAgregarCarrito.jsx';
 
+// Estados en los que la API deja comprar la figura
+const ESTADOS_COMPRABLES = ['AVAILABLE', 'ON_SALE', 'PRE_SALE'];
+
 export default function Product() {
   const { id } = useParams();
-  const product = getProductById(id);
-  const storageKey = `cantidad_producto_${id}`;
+  const { producto: product, cargando, error } = useFigura(id);
+  const { signedIn } = useAuth();
+  const { agregar } = useCart();
+  const navigate = useNavigate();
 
-  const [cantidad, setCantidad] = useState(() => {
-    const saved = localStorage.getItem(storageKey);
-    return saved != null ? Number(saved) : 1;
-  });
-
-  useEffect(() =>{
-    localStorage.setItem(storageKey, cantidad);
-  }, [storageKey, cantidad]);
+  const [cantidad, setCantidad] = useState(1);
+  const [mensaje, setMensaje] = useState(null); // { tipo: 'success' | 'danger', texto }
 
   function agregarProducto() {
-      setCantidad(cantidad + 1);
+    setCantidad(cantidad + 1);
   }
 
-    function quitarProducto() {
-      setCantidad(cantidad > 0 ? cantidad - 1 : 0 );
+  function quitarProducto() {
+    setCantidad(cantidad > 1 ? cantidad - 1 : 1);
   }
 
-
-  function handleAgregarAlCarrito(){
-    const cantidadAComprar = cantidad <= 0 ? 1 : cantidad;
-    const carritoActual = JSON.parse(localStorage.getItem('carrito_compras')) || [];
-    const verifExistente = carritoActual.findIndex(item => item.id === product.id);
-
-    if(verifExistente !== -1){
-      carritoActual[verifExistente].quantity += cantidadAComprar;
-      console.log("El producto ya existía, nueva cantidad acumulada:", carritoActual[verifExistente].quantity);
-    } else {
-      const nuevoItem = {
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.image,
-        quantity: cantidadAComprar
-      };
-      carritoActual.push(nuevoItem);
-      console.log("Producto nuevo agregado al arreglo:", nuevoItem);
+  async function handleAgregarAlCarrito() {
+    // El carrito se guarda en la base de datos, así que hay que iniciar sesión
+    if (!signedIn) {
+      navigate('/login', { state: { from: `/figure/${id}` } });
+      return;
     }
-
-    localStorage.setItem('carrito_compras', JSON.stringify(carritoActual));
-    alert(`¡Se han añadido ${cantidadAComprar} unidad(es) al carrito!`);
+    try {
+      await agregar(product.id, cantidad);
+      setMensaje({ tipo: 'success', texto: `¡Se añadieron ${cantidad} unidad(es) al carrito!` });
+    } catch (e) {
+      setMensaje({ tipo: 'danger', texto: e.message });
+    }
   }
-  
+
+  if (cargando || error) return <EstadoCarga cargando={cargando} error={error} />;
   if (!product) return <NotFound />;
+
+  const comprable = ESTADOS_COMPRABLES.includes(product.state);
 
   return (
     <main className="product_main">
@@ -92,23 +87,27 @@ export default function Product() {
             )}
           </h3>
 
-          <div style={{display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '25px'}}>
-            <BotonQuitar 
-              onClick={quitarProducto} 
-            />
+          {comprable ? (
+            <div style={{display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '25px'}}>
+              <BotonQuitar onClick={quitarProducto} />
+              <p>{cantidad}</p>
+              <BotonAgregar onClick={agregarProducto} />
+              <BotonAgregarCarrito onClick={handleAgregarAlCarrito} />
+            </div>
+          ) : (
+            <p className="text-danger fw-bold">Esta figura no está disponible por ahora.</p>
+          )}
 
-            <p>
-              {cantidad}
-            </p>
+          {mensaje && (
+            <div className={`alert alert-${mensaje.tipo} py-2`} role="alert">
+              {mensaje.texto}{' '}
+              {mensaje.tipo === 'success' && <Link to="/carrito">Ver carrito</Link>}
+            </div>
+          )}
+          {!signedIn && comprable && (
+            <p className="small text-muted">Para agregar al carrito debes iniciar sesión.</p>
+          )}
 
-            <BotonAgregar 
-              onClick={agregarProducto} 
-            />
-
-            <BotonAgregarCarrito 
-              onClick={handleAgregarAlCarrito} 
-            />
-          </div>
           <Link to="/#productos">
             ← Volver a productos
           </Link>

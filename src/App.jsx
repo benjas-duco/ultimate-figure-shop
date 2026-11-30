@@ -15,6 +15,7 @@ import BlogDetail from './pages/BlogDetail.jsx';
 import Contacto from './pages/Contacto.jsx';
 import Categorias from './pages/Categorias.jsx';
 import Ofertas from './pages/Ofertas.jsx';
+import Carrito from './pages/Carrito.jsx';
 import Checkout from './pages/Checkout.jsx';
 import PagoCorrecto from './pages/PagoCorrecto.jsx';
 import PagoError from './pages/PagoError.jsx';
@@ -59,6 +60,7 @@ export default function App() {
         <Route path="categorias" element={<Categorias />} />
         <Route path="categorias/:categoria" element={<Categorias />} />
         <Route path="ofertas" element={<Ofertas />} />
+        <Route path="carrito" element={<Carrito />} />
         <Route path="checkout" element={<Checkout />} />
         <Route path="pago-correcto" element={<PagoCorrecto />} />
         <Route path="pago-error" element={<PagoError />} />

@@ -2,22 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Table from 'react-bootstrap/Table';
 import Button from 'react-bootstrap/Button';
-import * as regionesModulo from '../data/regiones.js';
+import { REGIONES_CHILE } from '../data/regiones.js';
 import { formatPrice } from '../data/products.js';
 import { calcularSubtotal, calcularTotalCarrito } from '../utils/cartUtils.js';
 
-const REGIONES_BASE =
-  regionesModulo.regiones ||
-  regionesModulo.default || [
-    {
-      nombre: 'Región Metropolitana de Santiago',
-      comunas: ['Santiago', 'San Ramón', 'Cerrillos', 'Maipú', 'Ñuñoa'],
-    },
-    {
-      nombre: 'Región de La Araucanía',
-      comunas: ['Temuco', 'Lautaro', 'Villarrica', 'Pucón'],
-    },
-  ];
+// regiones.js exporta { region, comunas }; aquí se usa con la forma { nombre, comunas }
+const REGIONES_BASE = REGIONES_CHILE.map((r) => ({ nombre: r.region, comunas: r.comunas }));
 
 function leerUsuario() {
   try {

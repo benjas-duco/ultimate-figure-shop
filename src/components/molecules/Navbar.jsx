@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth.js';
+import { useCart } from '../../cart/useCart.js';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const { signedIn, user, logout } = useAuth();
+  const { cantidad } = useCart();
   const navigate = useNavigate();
   const close = () => setOpen(false);
 
@@ -63,8 +65,8 @@ export default function Navbar() {
                 </NavLink>
               </li>
               <li className="nav-item">
-                <Link className="nav-link" to="/checkout" onClick={close}>
-                  Carrito
+                <Link className="nav-link" to="/carrito" onClick={close}>
+                  Carrito{cantidad > 0 && <span className="badge text-bg-success ms-1">{cantidad}</span>}
                 </Link>
               </li>
               {signedIn ? (
