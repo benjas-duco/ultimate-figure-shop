@@ -1,6 +1,5 @@
 // Funciones simples (sin React ni red) para trabajar con las figuras que vienen de la API.
 
-export const TAG_DESTACADO = 'destacado';
 export const IMAGEN_POR_DEFECTO = '/imagenes/logo.png';
 
 // Figura de la API -> el formato que ya usan las páginas (name, category, image, price...)
@@ -17,6 +16,7 @@ export function aProducto(figura) {
     state: figura.state,
     stock: figura.units,
     tags: figura.tags || [],
+    featured: Boolean(figura.featured),
   };
 }
 
@@ -33,8 +33,7 @@ export function aItemCarrito(item) {
   };
 }
 
-// true si la figura tiene el tag "destacado" (no importa mayúsculas)
-export const esDestacada = (figura) =>
-  (figura.tags || []).some((tag) => String(tag).toLowerCase() === TAG_DESTACADO);
+// true si el administrador marcó la figura como destacada (campo featured de la API)
+export const esDestacada = (figura) => figura.featured === true;
 
 export const filtrarDestacadas = (figuras = []) => figuras.filter(esDestacada);

@@ -9,12 +9,12 @@ const PASSWORD = process.argv[4] || 'admin12345';
 
 // Las imágenes están en la carpeta public/imagenes de la página
 const figuras = [
-  { name: 'Hatsune Miku', brand: 'POPUP_PARADE', price: 56990, state: 'PRE_SALE', units: 5, tags: ['destacado', 'vocaloid'], imageUrl: '/imagenes/HatsuneMiku.webp', description: 'POP UP PARADE Hatsune Miku: Cinnamoroll Collaboration Ver. L Size' },
-  { name: 'Frieren', brand: 'POPUP_PARADE', price: 30990, state: 'AVAILABLE', units: 12, tags: ['destacado'], imageUrl: '/imagenes/Frieren.webp', description: 'POP UP PARADE Frieren: Braids Ver.' },
-  { name: 'Kirby', brand: 'POPUP_PARADE', price: 40990, state: 'AVAILABLE', units: 8, tags: [], imageUrl: '/imagenes/kirby.webp', description: 'POP UP PARADE Kirby: Wheelie Rider Ver.' },
-  { name: 'Marin Kitagawa Nendoroid', brand: 'NENDROID', price: 43990, state: 'PRE_SALE', units: 6, tags: ['destacado'], imageUrl: '/imagenes/MarinKitagawaS2_Nendoroid.webp', description: 'My Dress-Up Darling Temporada 2 - Figura Nendoroid Marin Kitagawa: Uniforme de Invierno Ver.' },
-  { name: 'Wakana Gojo Nendoroid', brand: 'NENDROID', price: 43990, state: 'ON_SALE', units: 10, tags: ['destacado'], imageUrl: '/imagenes/WakanaGojo_Nendoroid.webp', description: 'My Dress-Up Darling - Figura Nendoroid Wakana Gojo (Reedición)' },
-  { name: 'Hatsune Miku Monitoring Ver.', brand: 'NENDROID', price: 50990, state: 'AVAILABLE', units: 4, tags: ['vocaloid'], imageUrl: '/imagenes/MikuMonitoring_Nendoroid.webp', description: 'Hatsune Miku - Nendoroid Hatsune Miku: Figura Ver. de Monitoreo' },
+  { name: 'Hatsune Miku', brand: 'POPUP_PARADE', price: 56990, state: 'PRE_SALE', units: 5, tags: ['vocaloid'], featured: true, imageUrl: '/imagenes/HatsuneMiku.webp', description: 'POP UP PARADE Hatsune Miku: Cinnamoroll Collaboration Ver. L Size' },
+  { name: 'Frieren', brand: 'POPUP_PARADE', price: 30990, state: 'AVAILABLE', units: 12, tags: [], featured: true, imageUrl: '/imagenes/Frieren.webp', description: 'POP UP PARADE Frieren: Braids Ver.' },
+  { name: 'Kirby', brand: 'POPUP_PARADE', price: 40990, state: 'AVAILABLE', units: 8, tags: [], featured: false, imageUrl: '/imagenes/kirby.webp', description: 'POP UP PARADE Kirby: Wheelie Rider Ver.' },
+  { name: 'Marin Kitagawa Nendoroid', brand: 'NENDROID', price: 43990, state: 'PRE_SALE', units: 6, tags: [], featured: true, imageUrl: '/imagenes/MarinKitagawaS2_Nendoroid.webp', description: 'My Dress-Up Darling Temporada 2 - Figura Nendoroid Marin Kitagawa: Uniforme de Invierno Ver.' },
+  { name: 'Wakana Gojo Nendoroid', brand: 'NENDROID', price: 43990, state: 'ON_SALE', units: 10, tags: [], featured: true, imageUrl: '/imagenes/WakanaGojo_Nendoroid.webp', description: 'My Dress-Up Darling - Figura Nendoroid Wakana Gojo (Reedición)' },
+  { name: 'Hatsune Miku Monitoring Ver.', brand: 'NENDROID', price: 50990, state: 'AVAILABLE', units: 4, tags: ['vocaloid'], featured: false, imageUrl: '/imagenes/MikuMonitoring_Nendoroid.webp', description: 'Hatsune Miku - Nendoroid Hatsune Miku: Figura Ver. de Monitoreo' },
 ];
 
 async function pedir(ruta, metodo = 'GET', cuerpo, token) {

@@ -65,15 +65,27 @@ export default function Carrito() {
             <tbody>
               {items.map((item) => {
                 // En preventa la API no revisa stock; en los demás estados no se puede pasar del stock
-                const llegoAlTope = item.state !== 'PRE_SALE' && item.quantity >= item.stock;
+                const limite = item.state === 'PRE_SALE' ? Infinity : item.stock;
+                const llegoAlTope = item.quantity >= limite;
+                // Puede pasar si otra persona compró y el stock quedó bajo lo que hay en el carrito
+                const pasaDelStock = item.quantity > limite;
                 return (
                   <tr key={item.id}>
                     <td>
                       <div className="d-flex align-items-center gap-3">
                         <img src={item.image} alt={item.name} style={{ width: 60, height: 60, objectFit: 'contain' }} />
-                        <Link to={`/figure/${item.id}`} className="fw-bold text-decoration-none">
-                          {item.name}
-                        </Link>
+                        <div>
+                          <Link to={`/figure/${item.id}`} className="fw-bold text-decoration-none">
+                            {item.name}
+                          </Link>
+                          {pasaDelStock && (
+                            <div className="text-danger small">
+                              {limite === 0
+                                ? 'Agotada: quítala del carrito.'
+                                : `Solo quedan ${limite} unidades: baja la cantidad.`}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="text-center">{formatPrice(item.price)}</td>
@@ -83,8 +95,9 @@ export default function Carrito() {
                           variant="outline-secondary"
                           size="sm"
                           aria-label={`Disminuir ${item.name}`}
-                          disabled={item.quantity <= 1}
-                          onClick={() => ejecutar(() => cambiarCantidad(item.id, item.quantity - 1))}
+                          disabled={item.quantity <= 1 || limite < 1}
+                          // La API no acepta cantidades sobre el stock, así que se baja directo hasta lo que hay
+                          onClick={() => ejecutar(() => cambiarCantidad(item.id, Math.min(item.quantity - 1, limite)))}
                         >
                           -
                         </Button>

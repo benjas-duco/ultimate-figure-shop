@@ -28,6 +28,7 @@ function FigureEditor({ figure, onSave, onClose }) {
     tags: figure?.tags?.join('\n') ?? '',
     imageUrl: figure?.imageUrl ?? '',
     description: figure?.description ?? '',
+    featured: figure?.featured ? 'true' : 'false', // el select trabaja con texto
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -66,6 +67,9 @@ function FigureEditor({ figure, onSave, onClose }) {
         tags,
         imageUrl: fields.imageUrl.trim() || null,
         description: fields.description.trim() || null,
+        featured: fields.featured === 'true',
+        // La API reemplaza todo en un PUT: se reenvía el descuento actual para no borrarlo al editar
+        discountPercent: figure?.discountPercent ?? 0,
       });
     } catch (failure) {
       setError(failure.message || 'No se pudo guardar la figura.');
@@ -149,6 +153,14 @@ function FigureEditor({ figure, onSave, onClose }) {
                 onChange={changeField}
                 required
               />
+            </div>
+            <div className="col-12">
+              <label className="form-label" htmlFor="figure-featured">Destacado</label>
+              <select id="figure-featured" name="featured" className="form-select" value={fields.featured} onChange={changeField}>
+                <option value="false">No</option>
+                <option value="true">Sí</option>
+              </select>
+              <div className="form-text">Si es «Sí», la figura aparece en el banner «Productos destacados» del inicio.</div>
             </div>
             <div className="col-12">
               <label className="form-label" htmlFor="figure-image-url">URL de la imagen</label>
@@ -295,7 +307,10 @@ export default function AdminProducts({ loadFigures, createFigure, updateFigure,
             <tbody>
               {figures.map((figure) => (
                 <tr key={figure.id}>
-                  <th scope="row">{figure.name}</th>
+                  <th scope="row">
+                    {figure.name}
+                    {figure.featured && <span className="badge text-bg-warning ms-2">Destacada</span>}
+                  </th>
                   <td>{figure.brandLabel || brands[figure.brand]}</td>
                   <td className="text-end">{formatPrice(Number(figure.price))}</td>
                   <td className="text-end">{figure.units}</td>

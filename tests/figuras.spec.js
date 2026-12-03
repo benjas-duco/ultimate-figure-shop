@@ -14,7 +14,9 @@ const figuraApi = {
   brandLabel: "Pop Up Parade",
   price: 30990.0,
   state: "AVAILABLE",
-  tags: ["destacado", "frieren"],
+  tags: ["frieren"],
+  featured: true,
+  discountPercent: 0,
   units: 12,
   imageUrl: "/imagenes/Frieren.webp",
   description: "Braids Ver.",
@@ -28,6 +30,7 @@ describe("Figuras que vienen de la base de datos", function () {
     expect(p.image).toBe("/imagenes/Frieren.webp");
     expect(p.price).toBe(30990);
     expect(p.stock).toBe(12);
+    expect(p.featured).toBe(true);
   });
 
   it("aProducto deberia marcar preventa y oferta segun el estado", function () {
@@ -53,19 +56,22 @@ describe("Figuras que vienen de la base de datos", function () {
 });
 
 describe("Banner de figuras destacadas", function () {
-  it("esDestacada deberia detectar el tag 'destacado' sin importar mayusculas", function () {
-    expect(esDestacada({ tags: ["destacado"] })).toBe(true);
-    expect(esDestacada({ tags: ["Destacado"] })).toBe(true);
-    expect(esDestacada({ tags: ["vocaloid"] })).toBe(false);
-    expect(esDestacada({ tags: [] })).toBe(false);
+  it("esDestacada deberia usar el campo featured de la API", function () {
+    expect(esDestacada({ featured: true })).toBe(true);
+    expect(esDestacada({ featured: false })).toBe(false);
     expect(esDestacada({})).toBe(false);
   });
 
-  it("filtrarDestacadas deberia dejar solo las figuras con ese tag", function () {
+  it("aProducto deberia dejar featured en false si la API no lo envia", function () {
+    expect(aProducto({ ...figuraApi, featured: undefined }).featured).toBe(false);
+    expect(aProducto({ ...figuraApi, featured: false }).featured).toBe(false);
+  });
+
+  it("filtrarDestacadas deberia dejar solo las figuras con featured en true", function () {
     const lista = [
-      { id: 1, tags: ["destacado"] },
-      { id: 2, tags: [] },
-      { id: 3, tags: ["otro", "destacado"] },
+      { id: 1, featured: true },
+      { id: 2, featured: false },
+      { id: 3, featured: true },
     ];
     expect(filtrarDestacadas(lista).map((f) => f.id)).toEqual([1, 3]);
     expect(filtrarDestacadas([])).toEqual([]);

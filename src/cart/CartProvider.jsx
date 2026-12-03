@@ -55,7 +55,7 @@ export default function CartProvider({ children }) {
   const cantidad = items.reduce((suma, item) => suma + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ items, total, cantidad, agregar, cambiarCantidad, quitar, vaciar }}>
+    <CartContext.Provider value={{ items, total, cantidad, agregar, cambiarCantidad, quitar, vaciar, recargar: cargar }}>
       {children}
     </CartContext.Provider>
   );
